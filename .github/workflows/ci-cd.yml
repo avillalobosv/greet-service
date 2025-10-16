@@ -1,0 +1,30 @@
+name: CI/CD - Greet Service
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run tests
+        run: pytest -q
+      - name: Package lambda (zip)
+        run: zip -r build.zip handler.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-build
+          path: build.zip
